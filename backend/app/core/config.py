@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     # ---------------- APPLICATION ----------------
 
     app_name: str = "TradePulse"
-    app_version: str = "0.1.0"
+    app_version: str = "0.2.0"
 
     app_env: Literal[
         "development", "testing", "production"

@@ -38,3 +38,6 @@ pytest-cov
 
 # FastAPI/Starlette TestClient compatibility
 httpx2
+
+# Database schema versioning and migrations
+alembic

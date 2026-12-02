@@ -29,26 +29,56 @@ opportunities, generate alerts, and support informed manual trading.
 
 ## Current Development Status
 
-Phase 1: Backend Infrastructure
+Application version: **0.2.0**
 
-Implemented:
+| Phase | Development milestone | Status |
+|-------|-----------------------|--------|
+| 1 | Backend infrastructure | Implemented |
+| 2 | Database and persistence infrastructure | Implemented |
+| 3 | Live market data integration | Next |
+| 4-20 | Intelligence, strategies, risk, alerts and deployment | Planned |
 
-- FastAPI backend
-- Environment configuration
-- Configuration validation
-- Centralized logging
+### Phase 1 - Backend Infrastructure
+
+- FastAPI backend and configuration validation
+- Centralized UTC logging and rotating log files
 - Credential masking in application log handlers
-- Rotating log files
 - API health and readiness endpoints
-- Automated configuration tests
-- Automated logging tests
-- API integration tests
+- Automated configuration, logging and API tests
 - Dependency version locking
 
-Current automated test baseline: 47 passing tests.
+### Phase 2 - Database Infrastructure
 
-Trading strategies, market data integrations, prediction models,
-risk calculations and trading alerts are not yet implemented.
+- Portable SQLite database configuration
+- SQLAlchemy engine and session management
+- Alembic schema migrations
+- Dynamic asset categories and asset registration
+- Market tick and OHLC candle storage models
+- Exact scaled-integer financial storage
+- UTC microsecond timestamp storage
+- Automatic transaction commit and rollback
+- Database initialization and asset registration scripts
+- Database health and readiness monitoring
+- POSIX database initialization permission protection
+- Automated database and API regression tests
+
+### Database Statistics
+
+| Component | Count |
+|-----------|------:|
+| Application tables | 4 |
+| Application table columns | 52 |
+| Check constraints | 56 |
+| Database indexes | 9 |
+| Initial asset categories | 10 |
+| Default registered assets | 9 |
+
+The database foundation is implemented. Live market ingestion,
+trading strategies, predictions, risk calculations and trading
+alerts are not yet implemented.
+
+See [Database Architecture](docs/DATABASE.md) for technical details
+and [Changelog](CHANGELOG.md) for version history.
 
 ## Technology Stack
 
@@ -60,6 +90,7 @@ risk calculations and trading alerts are not yet implemented.
 - NumPy
 - SQLAlchemy
 - SQLite
+- Alembic
 - HTTPX
 - HTTPX2
 - WebSockets
@@ -92,7 +123,11 @@ licensing restrictions and data quality.
 
     tradepulse/
     ├── backend/
-    │   └── app/
+    │   ├── app/
+    │   │   ├── core/
+    │   │   ├── database/
+    │   │   └── models/
+    │   └── migrations/
     ├── frontend/
     ├── config/
     ├── data/
@@ -106,8 +141,69 @@ licensing restrictions and data quality.
     ├── .gitignore
     ├── requirements.txt
     ├── requirements.lock.txt
+    ├── alembic.ini
+    ├── CHANGELOG.md
     ├── pytest.ini
     └── README.md
+
+## Planned Trading Intelligence
+
+The following capabilities are planned and are not currently
+available as operational trading features.
+
+### Technical Analysis
+
+- EMA 3, 4, 9 and 21
+- EMA crossovers and trend alignment
+- RSI and RSI divergence
+- MACD and MACD divergence
+- Support and resistance zones
+- Fair value gaps (FVG)
+- ATR, VWAP and market structure
+- Multi-timeframe analysis
+- Liquidity zones and false breakout detection
+
+### Market Microstructure
+
+- Order book depth and imbalance
+- Bid and ask quantities
+- Aggressive buy and sell volume
+- Buyer-initiated and seller-initiated trade counts
+- Cumulative volume delta
+- Large trade and whale activity monitoring
+- Liquidation events and estimated liquidation zones
+- Open interest and funding rates
+- Long and short positioning
+- Liquidity sweeps and suspected spoofing indicators
+
+Order book and positioning information is provider-specific.
+Trade counts do not represent the number of unique human traders.
+Spot gold and forex do not have a single centralized global order book.
+
+### Predictions and Decision Support
+
+- Experimental 20-second directional predictions
+- Early warnings separate from validated trading signals
+- BUY, SELL, HOLD, EXIT and NO TRADE decisions
+- Independent bullish and bearish analysis
+- Independent signal validation
+- Position sizing and capital protection
+- Historical backtesting and paper trading
+- Manual real-money trading support after validation
+
+Indicator agreement and technical scores must not be presented
+as calibrated probabilities of trading success.
+
+### Planned Presentation
+
+Beginner, Advanced and Professional display modes will use
+the same underlying decision and risk engines.
+
+Planned formats include percentages, ratios, progress bars,
+actual values, traffic lights, arrows, strength scores,
+pie charts, bar charts, line charts, candlestick charts,
+gauges, liquidity heatmaps, live order books and plain-language
+explanations.
 
 ## Local Installation
 
@@ -117,7 +213,12 @@ Prerequisites:
 - Git
 - Internet connection for dependency installation
 
-Run the following commands from the project root.
+Clone the public repository:
+
+    git clone https://github.com/imtiaz04/tradepulse.git
+    cd tradepulse
+
+Run the remaining commands from the project root.
 
 Create a Python virtual environment:
 
@@ -137,13 +238,48 @@ Install locked dependencies:
 
 Create a local environment configuration on Linux or macOS:
 
-    cp .env.example .env
+    if [ ! -f .env ]; then cp .env.example .env; fi
+    chmod 600 .env
 
 On Windows PowerShell:
 
-    Copy-Item .env.example .env
+    if (-not (Test-Path .env)) {
+        Copy-Item .env.example .env
+    }
 
 Never commit the local .env file or real credentials.
+
+## Initialize the Database
+
+After installing dependencies and creating the local environment
+configuration, run:
+
+    python scripts/initialize_database.py
+    python scripts/seed_assets.py
+
+The initialization script creates the SQLite database, applies
+the initial migration and verifies database integrity.
+
+The asset registration script creates the default asset categories
+and configured assets without duplicating existing records.
+
+Both scripts can be rerun against a compatible database.
+
+Existing databases with a different migration revision require
+inspection and backup before schema upgrades.
+
+The default database location is:
+
+    data/tradepulse.db
+
+On POSIX systems, the initialization command protects the
+default data directory with permissions 700 and the database
+file with permissions 600.
+
+Database files, local credentials and runtime logs are excluded
+from Git.
+
+Windows access-control protection has not yet been verified.
 
 ## Start the Backend
 
@@ -154,14 +290,41 @@ Never commit the local .env file or real credentials.
 | Endpoint | Purpose |
 |----------|---------|
 | / | Application information |
-| /healthz | Application health |
+| /healthz | Application process health |
+| /healthz/database | Database operational health |
 | /readyz | Trading system readiness |
 | /docs | Swagger API documentation |
 | /redoc | ReDoc API documentation |
 | /openapi.json | OpenAPI specification |
 
+The database health endpoint returns HTTP 200 when its
+mandatory checks pass and HTTP 503 when they fail.
+
+The application health endpoint is independent of database health.
+
 The readiness endpoint intentionally returns HTTP 503 until
 mandatory trading components are implemented and validated.
+
+### Verify the Running Application
+
+Open the following local endpoints in a browser:
+
+- Application: http://127.0.0.1:8095/
+- Swagger UI: http://127.0.0.1:8095/docs
+- Backend health: http://127.0.0.1:8095/healthz
+- Database health: http://127.0.0.1:8095/healthz/database
+- Trading readiness: http://127.0.0.1:8095/readyz
+
+Expected results after successful initialization:
+
+| Endpoint | Expected HTTP status |
+|----------|---------------------:|
+| / | 200 |
+| /healthz | 200 |
+| /healthz/database | 200 |
+| /readyz | 503 |
+
+A healthy database does not mean the trading system is ready.
 
 ## Run Automated Tests
 
@@ -170,6 +333,28 @@ mandatory trading components are implemented and validated.
 Verify dependency compatibility:
 
     python -m pip check
+
+The Phase 2 complete automated regression passed all 598 tests
+in 102.71 seconds on Ubuntu with Python 3.12.3.
+
+This includes database initialization, permission protection,
+migration, financial precision, transaction management,
+configuration, logging and API integration tests.
+
+Automated software tests do not establish trading accuracy,
+profitability or real-money trading readiness.
+
+## Known Limitations
+
+- Live market data providers are not yet connected.
+- Asset exchange identifiers and precision settings are provisional.
+- High-frequency database performance is not yet benchmarked.
+- Database backup and crash recovery procedures are pending.
+- SQLite sidecar permissions during normal operation require verification.
+- Database encryption is not implemented.
+- PostgreSQL and Windows compatibility are not fully verified.
+- Production deployment and CI/CD are planned.
+- Reliable zero-cost market coverage is not guaranteed.
 
 ## Trading Safety
 

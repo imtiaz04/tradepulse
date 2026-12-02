@@ -26,6 +26,8 @@ from fastapi import FastAPI
 
 from app.core.config import get_settings
 from app.core.logging_config import get_logger
+from app.database.health import check_database_health
+from fastapi.responses import JSONResponse
 
 
 # Load validated application settings.
@@ -109,15 +111,41 @@ def health_check():
 
 
 # Trading system readiness endpoint.
-@app.get("/readyz", tags=["Monitoring"])
+
+# ------------------------------------------------------------
+# Database operational health.
+# HTTP 200: database checks passed.
+# HTTP 503: database unavailable or required checks failed.
+# ------------------------------------------------------------
+
+@app.get("/healthz/database", tags=["Health"])
+def database_health():
+    """Return database operational health."""
+
+    result = check_database_health()
+
+    status_code = (
+        200
+        if result["status"] == "healthy"
+        else 503
+    )
+
+    return JSONResponse(
+        status_code=status_code,
+        content=result,
+    )
+
+
+# ------------------------------------------------------------
+# Overall trading readiness.
+# A healthy database alone must never enable trading.
+# ------------------------------------------------------------
+
+@app.get("/readyz", tags=["Health"])
 def readiness_check():
-    """Report whether trading functionality is ready."""
+    """Return overall TradePulse trading readiness."""
 
-    # Trading readiness is intentionally disabled until
-    # all mandatory trading components are implemented
-    # and independently validated.
-
-    from fastapi.responses import JSONResponse
+    database_health_result = check_database_health()
 
     return JSONResponse(
         status_code=503,
@@ -125,6 +153,10 @@ def readiness_check():
             "status": "not_ready",
             "service": "tradepulse-backend",
             "trading_mode": settings.trading_mode,
+            "database_ready": (
+                database_health_result["status"] == "healthy"
+            ),
+            "database_health": database_health_result,
             "market_data_configured": (
                 settings.market_data_provider != "unconfigured"
             ),
@@ -135,8 +167,8 @@ def readiness_check():
             "decision_engine_ready": False,
             "real_money_trading_ready": False,
             "reason": (
-                "Mandatory trading components are "
-                "not yet implemented and validated."
+                "Mandatory trading components are not yet "
+                "implemented and validated."
             ),
         },
     )

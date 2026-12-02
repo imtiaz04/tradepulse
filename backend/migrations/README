@@ -1,0 +1,49 @@
+TradePulse Database Migration Infrastructure
+============================================
+
+Purpose
+-------
+Manage database schema changes using Alembic and SQLAlchemy.
+
+Configuration
+-------------
+Database settings are loaded from the TradePulse application
+configuration and its environment variables.
+
+Database credentials must never be committed to Git.
+
+Directory Structure
+-------------------
+env.py          : Migration execution environment.
+script.py.mako  : Migration script generation template.
+versions/       : Version-controlled migration revisions.
+
+Common Commands
+---------------
+Run these commands from the project root:
+
+python -m alembic history
+python -m alembic heads
+python -m alembic current
+python -m alembic upgrade head
+
+Migration generation:
+
+python -m alembic revision --autogenerate -m "description"
+
+Safety Requirements
+-------------------
+Review generated migration scripts before applying them.
+
+Back up important databases before schema changes.
+
+Test migrations against isolated databases before applying
+them to databases containing real trading records.
+
+Downgrades may delete data and must be reviewed carefully.
+
+Current Status
+--------------
+Migration infrastructure is configured during Phase 2.
+Application database models and initial migration revisions
+will be introduced in subsequent development steps.

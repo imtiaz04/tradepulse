@@ -1,0 +1,18 @@
+{
+    "include": [
+        "backend",
+        "tests",
+        "scripts"
+    ],
+    "exclude": [
+        ".venv",
+        "**/__pycache__",
+        ".pytest_cache",
+        "data",
+        "logs"
+    ],
+    "extraPaths": [
+        "./backend"
+    ],
+    "pythonVersion": "3.12"
+}
