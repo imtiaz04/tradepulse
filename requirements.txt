@@ -1,0 +1,40 @@
+# ==========================================================
+# TradePulse - Core Python Dependencies
+# Purpose: Define the essential application dependencies.
+# Future: Additional trading, analytics and prediction
+# packages will be introduced during their respective phases.
+# ==========================================================
+
+# Backend API framework
+fastapi
+
+# ASGI server for running the backend application
+uvicorn
+
+# Application configuration and environment variables
+pydantic-settings
+python-dotenv
+
+# HTTP client for market data APIs and Telegram alerts
+httpx
+
+# WebSocket client for streaming market data
+websockets
+
+# Automatic retry handling for temporary network failures
+tenacity
+
+# Market data processing and analysis
+pandas
+numpy
+
+# Database management
+sqlalchemy
+
+# Automated application testing
+pytest
+pytest-asyncio
+pytest-cov
+
+# FastAPI/Starlette TestClient compatibility
+httpx2

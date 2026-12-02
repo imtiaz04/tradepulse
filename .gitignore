@@ -1,0 +1,77 @@
+# ==========================================================
+# TradePulse - Git Ignore Configuration
+# Purpose: Protect credentials, local data and generated files.
+# Keeps the public GitHub repository secure and portable.
+# ==========================================================
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environment variables and sensitive credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+secrets/
+credentials.json
+*.pem
+*.key
+
+# Local databases and database temporary files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Local market data and trading history
+data/*
+!data/.gitkeep
+
+# Application and trading logs
+logs/*
+!logs/.gitkeep
+*.log
+
+# Generated machine learning models
+*.pkl
+*.joblib
+*.onnx
+
+# Testing and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Python analysis and formatting caches
+.mypy_cache/
+.ruff_cache/
+
+# Frontend dependencies and generated builds
+node_modules/
+frontend/dist/
+frontend/build/
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.swp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
